@@ -11,7 +11,7 @@ import {
   SearchBar,
 } from 'react-native-screens';
 
-import type { NativeStackNavigationOptions } from '../types';
+import { type NativeStackNavigationOptions } from '../types';
 import { processFonts } from './FontProcessor';
 
 type Props = NativeStackNavigationOptions & {
@@ -49,6 +49,8 @@ export function useHeaderConfigProps({
   headerBack,
   route,
   title,
+  headerLeftItems,
+  headerRightItems,
 }: Props) {
   const { direction } = useLocale();
   const { colors, fonts } = useTheme();
@@ -191,7 +193,25 @@ export function useHeaderConfigProps({
     <>
       {Platform.OS === 'ios' ? (
         <>
-          {headerLeftElement != null ? (
+          {headerLeftItems ? (
+            headerLeftItems.map((item, index) => {
+              if ('customView' in item) {
+                return (
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
+                  <ScreenStackHeaderLeftView key={index}>
+                    {item.customView({
+                      tintColor,
+                      canGoBack,
+                      label: headerBackTitle ?? headerBack?.title,
+                      // `href` is only applicable to web
+                      href: undefined,
+                    })}
+                  </ScreenStackHeaderLeftView>
+                );
+              }
+              return null;
+            })
+          ) : headerLeftElement != null ? (
             <ScreenStackHeaderLeftView>
               {headerLeftElement}
             </ScreenStackHeaderLeftView>
@@ -247,7 +267,22 @@ export function useHeaderConfigProps({
       {headerBackImageSource !== undefined ? (
         <ScreenStackHeaderBackButtonImage source={headerBackImageSource} />
       ) : null}
-      {headerRightElement != null ? (
+      {headerRightItems ? (
+        headerRightItems.map((item, index) => {
+          if ('customView' in item) {
+            return (
+              // eslint-disable-next-line @eslint-react/no-array-index-key
+              <ScreenStackHeaderRightView key={index}>
+                {item.customView({
+                  tintColor,
+                  canGoBack,
+                })}
+              </ScreenStackHeaderRightView>
+            );
+          }
+          return null;
+        })
+      ) : headerRightElement != null ? (
         <ScreenStackHeaderRightView>
           {headerRightElement}
         </ScreenStackHeaderRightView>
@@ -297,5 +332,7 @@ export function useHeaderConfigProps({
     topInsetEnabled: headerTopInsetEnabled,
     translucent: translucent === true,
     children,
+    headerLeftItems,
+    headerRightItems,
   } as const;
 }
